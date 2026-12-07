@@ -1,5 +1,6 @@
-fastapi
-uvicorn[standard]
-python-dotenv
-requests
-langchain[openai]
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-dotenv>=1.0
+requests>=2.32
+python-multipart>=0.0.9
+docling>=2.0

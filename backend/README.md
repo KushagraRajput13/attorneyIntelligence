@@ -1,27 +1,42 @@
 # Backend
 
-FastAPI app entry point: `app/main.py`. Authentication is implemented with the Python standard library and SQLite; no registration endpoint is exposed.
+FastAPI keeps Supabase session tokens in `HttpOnly` cookies. It talks to Supabase Auth, Postgres REST, and private Storage using the signed-in lawyer's token, so Supabase row policies still check every data request. It never uses a service-role key.
 
-## Local setup
+## One-time setup
 
-Run these commands from the repository root:
+1. Create a Supabase project.
+2. In Supabase **SQL Editor**, run [`../law-project/supabase/schema.sql`](../law-project/supabase/schema.sql). It creates owner-only case, document, and chat tables, a private file bucket, and row policies.
+3. Add the settings from `backend/.env.example` to `backend/.env`. If `.env` already exists, merge the new lines; do not overwrite existing values. Fill in the project API URL and publishable key from Supabase's API settings. Do not use a service-role/secret key.
+4. Install Python packages: `.venv\Scripts\python.exe -m pip install -r backend\requirements.txt` from the project root. Docling downloads local processing models on first use.
+5. Install and start [Ollama](https://ollama.com/), then run `ollama pull gemma3:4b` once.
 
-1. Create/activate the project's Python environment.
-2. Install `backend/requirements.txt`.
-3. Add the values from `backend/.env.example` to `backend/.env`. If that file already exists, merge the settings rather than replacing it. Use a unique administrator passphrase of at least 14 characters and a random session secret of at least 32 characters.
-4. Start the API with `python -m uvicorn app.main:app --app-dir backend --reload`.
-5. Start the frontend from `law-project` with `npm run dev`.
+## Start the app
 
-On first API startup, the configured firm administrator is created if the email does not already exist. The administrator creates lawyer accounts with `POST /api/admin/lawyers` while signed in. The response contains a random temporary password once; give it to the lawyer through a secure channel. The lawyer must change it on first sign-in. Interactive API documentation is available at `/docs` in local development.
+Open two terminals in the project root.
 
-The browser receives a persistent, `HttpOnly`, `SameSite=Strict` session cookie. It lasts up to 30 days or until logout; production uses the `__Host-` cookie prefix. Passwords are stored as salted PBKDF2-HMAC-SHA256 hashes at 600,000 iterations; session tokens are random and only their keyed digests are stored. Password changes revoke the user's existing sessions. Ten failed sign-ins for one email or 100 from one client address within 15 minutes trigger a 15-minute cooldown. The limiter stores keyed hashes, not raw email addresses or IP addresses.
+**Backend**
 
-## Current scope and production boundary
+```powershell
+.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --reload
+```
 
-This is the authentication foundation. The frontend still uses clearly labeled demo cases and local-only file/message state; it does not yet send case records to the API. The database already has firm IDs, case owners, and explicit case memberships to support authorization when case endpoints are added. Future protected routes should depend on `require_user`, and every case/document query must enforce firm and owner/membership checks in the database query itself.
+**Frontend**
 
-The default SQLite database is a local development store and is not encrypted at rest. Before using real legal matters, deploy behind HTTPS, set `APP_ENV=production`, `COOKIE_SECURE=true`, use a managed secret, configure trusted reverse-proxy client addresses for login throttling, move to a properly protected production database and encrypted object storage, add MFA, and establish backups/retention controls. Do not commit `.env` or real client material.
+```powershell
+cd law-project
+npm run dev
+```
 
-## Planned case memory
+Open the Vite URL, create an account, and confirm the email if confirmation is enabled in Supabase Auth. Create a case, save context, upload a PDF/DOCX/image, then ask Gemma a question. The first Docling conversion downloads model files and can take a while.
 
-Past-case learnings should be retrieved as permission-scoped records, not silently taught into Gemma's model weights. Each memory should carry its source case/document/page, author and reviewer, date, and scope (`case`, `lawyer`, or explicitly shared `firm`). The current lawyer's case permissions must be checked before retrieval. Client-behaviour notes should be dated observations with provenance and a clear distinction between a client's report, a lawyer-verified fact, and an unverified interpretation; avoid turning inferred personality traits into case facts.
+## Data and privacy
+
+- Supabase Auth owns passwords and login identities. The browser receives only HttpOnly session cookies; the tokens are not available to frontend JavaScript.
+- Case data and extracted text use Supabase Postgres REST with the lawyer's JWT. Row Level Security scopes each row to `auth.uid()`.
+- Original files use a private Supabase Storage bucket with owner-folder policies. The API checks case ownership before upload, download, or delete.
+- Docling and Gemma run on this machine. The uploaded original and extracted text are stored in the configured Supabase project.
+- Uploaded files are capped at 15 MB. Supported types are PDF, DOCX, PNG, and JPG.
+
+The model is not a legal authority. The prompt asks it to distinguish allegations from facts and never invent citations, but that cannot guarantee zero hallucinations. This version has no verified legislation/case-law search; it explicitly tells the lawyer when authorities remain to be checked. OCR can miss image content, so image regions are marked for human review. Never rely on an analysis without reviewing the original file.
+
+Before using live client matters, limit signups to approved lawyers, enable confirmed email and MFA, configure Supabase backups/retention/region, set `APP_ENV=production` and serve only over HTTPS, and review applicable confidentiality and data-location obligations. Supabase is hosted storage; private bucket policies are access control, not end-to-end encryption.

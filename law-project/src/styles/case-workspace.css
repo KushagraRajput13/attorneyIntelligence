@@ -1,0 +1,70 @@
+.case-notes-form,
+.case-files-panel,
+.case-chat-panel {
+  margin-top: 12px;
+  padding: 17px;
+  border: 1px solid rgba(232, 223, 208, 0.16);
+  border-radius: 9px;
+  background: rgba(17, 17, 17, 0.72);
+  color: #d3cec4;
+  backdrop-filter: blur(16px);
+}
+
+.case-notes-form { display: grid; gap: 8px; }
+.case-notes-form label { color: #e1d9cb; font-size: 9px; }
+.case-notes-form label small { margin-left: 6px; color: #bba370; }
+.case-notes-form textarea,
+.case-question-form textarea {
+  width: 100%;
+  min-height: 64px;
+  padding: 9px;
+  resize: vertical;
+  border: 1px solid rgba(232, 223, 208, 0.17);
+  border-radius: 5px;
+  outline: 0;
+  background: rgba(0, 0, 0, 0.22);
+  color: #f3eee5;
+  font: inherit;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.case-notes-form textarea:focus,
+.case-question-form textarea:focus { border-color: rgba(224, 45, 43, 0.6); }
+.case-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: fit-content;
+  min-height: 31px;
+  padding: 0 11px;
+  border: 1px solid rgba(196, 165, 108, 0.3);
+  border-radius: 5px;
+  background: rgba(196, 165, 108, 0.09);
+  color: #ead9b9;
+  font-size: 9px;
+  cursor: pointer;
+}
+.case-action-button:disabled { opacity: 0.55; cursor: wait; }
+.case-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.case-panel-heading h2 { margin: 4px 0 0; color: #eee8de; font: 500 17px Georgia, serif; }
+.upload-button input { display: none; }
+.case-privacy-note { color: #aaa59a; font-size: 8px; line-height: 1.5; }
+.case-document-list { display: grid; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.case-document-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px; border: 1px solid rgba(232, 223, 208, 0.1); border-radius: 5px; background: rgba(0, 0, 0, 0.16); }
+.case-document-list li a { display: flex; align-items: center; gap: 8px; min-width: 0; color: #e4d3ae; text-decoration: none; font-size: 9px; }
+.case-document-list li a span { overflow-wrap: anywhere; }
+.case-document-list li small { display: block; margin-top: 4px; color: #aaa59a; font-size: 8px; }
+.case-document-list li > button { border: 0; background: transparent; color: #e19c96; font-size: 8px; cursor: pointer; }
+.case-chat-history { display: grid; gap: 10px; max-height: 380px; overflow-y: auto; margin: 12px 0; }
+.case-message { padding: 11px; border: 1px solid rgba(232, 223, 208, 0.12); border-radius: 7px; background: rgba(0, 0, 0, 0.17); }
+.case-message.user { border-color: rgba(196, 165, 108, 0.2); }
+.case-message b { color: #d4b77f; font-size: 8px; letter-spacing: 0.4px; }
+.case-message p,
+.case-chat-history > p { margin: 6px 0 0; color: #d5d0c6; font-size: 9px; line-height: 1.65; white-space: pre-wrap; }
+.case-question-form { display: grid; justify-items: end; gap: 8px; }
+
+@media (max-width: 620px) {
+  .case-notes-form, .case-files-panel, .case-chat-panel { padding: 12px; }
+  .case-panel-heading { align-items: flex-start; }
+}

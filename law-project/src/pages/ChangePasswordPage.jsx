@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useAuth } from '../auth/AuthProvider.jsx'
+import { useAuth } from '../auth/useAuth.js'
 import '../styles/auth.css'
 
 export default function ChangePasswordPage({ firstLogin = true, onCancel, onComplete }) {
@@ -32,11 +32,10 @@ export default function ChangePasswordPage({ firstLogin = true, onCancel, onComp
     <section className="auth-card">
       <div className="auth-eyebrow"><span /> {firstLogin ? 'FIRST SIGN-IN' : 'PASSWORD SETTINGS'}</div>
       <h1>{firstLogin ? 'Set your password.' : 'Change your password.'}</h1>
-      <p className="auth-lede">{firstLogin ? 'Replace the temporary password with one only you know.' : 'Choose a new password. Other active sessions will be signed out.'}</p>
+      <p className="auth-lede">{firstLogin ? 'Replace the temporary password with one only you know.' : 'Choose a new password. Confirm your current password to continue.'}</p>
       {(error || serviceError) && <div className="auth-error" role="alert">{error || serviceError}</div>}
       <form onSubmit={handleSubmit}>
-        <label htmlFor="current-password">{firstLogin ? 'Temporary password' : 'Current password'}</label>
-        <input id="current-password" type="password" autoComplete="current-password" required maxLength={256} value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} />
+        <label htmlFor="current-password">{firstLogin ? 'Temporary password' : 'Current password'}</label><input id="current-password" type="password" autoComplete="current-password" required maxLength={256} value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} />
         <label htmlFor="new-password">New password</label>
         <input id="new-password" type="password" autoComplete="new-password" required minLength={14} maxLength={256} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} />
         <label htmlFor="confirm-password">Confirm new password</label>
