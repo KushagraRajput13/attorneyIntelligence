@@ -1,16 +1,14 @@
-# React + Vite
+# Suits × AI frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite client. Run `npm run dev` from this directory; Vite forwards `/api` requests to the FastAPI service on `127.0.0.1:8000`.
 
-Currently, two official plugins are available:
+## Code map
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- `src/App.jsx` — authentication gate and app-level page routing.
+- `src/auth/` — cookie-backed API client and signed-in user state.
+- `src/pages/` — login, first-login password change, workspace, and lawyer access screens.
+- `src/components/` — shared presentational components such as icons.
+- `src/data/` — fictional display fixtures. Replace these with authorized API responses when case routes are built.
+- `src/styles/` — styles separated by page area; `src/index.css` contains global tokens and resets.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Authentication talks to the backend. The workspace's case list, file metadata, and chat text are still demo/local state; no case data is saved to the API yet.
