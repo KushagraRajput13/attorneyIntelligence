@@ -116,7 +116,7 @@ export default function CaseWorkspace({ caseRecord, onBack, onUpdate }) {
         <textarea value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={4000} placeholder="What facts need verification? What should I ask at the next meeting?" />
         <button className="case-action-button" disabled={busy || !question.trim()}>{busy ? 'Reviewing…' : 'Ask Gemma'} <Icon name="arrow" size={15}/></button>
       </form>
-      <p className="case-privacy-note">AI output is a draft for lawyer review. Legal authorities must be independently verified.</p>
+      <p className="case-privacy-note">Case context and extracted text are sent to Google Gemma for analysis. Use only with firm approval. AI output is a draft; verify all legal authorities.</p>
     </section>
     {error && <div className="workspace-error" role="alert">{error}</div>}
   </section>

@@ -10,8 +10,8 @@ load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
 SUPABASE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY", os.getenv("SUPABASE_ANON_KEY", ""))
 SUPABASE_BUCKET = os.getenv("SUPABASE_BUCKET", "case-files")
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
-GEMMA_MODEL = os.getenv("GEMMA_MODEL", "gemma3:4b")
+GEMMA_API_KEY = os.getenv("GEMMA_API_KEY", "")
+GEMMA_MODEL = os.getenv("GEMMA_MODEL", "gemma-4-26b-a4b-it")
 IS_PRODUCTION = os.getenv("APP_ENV", "development").strip().lower() == "production"
 FRONTEND_ORIGINS = tuple(
     value.strip().rstrip("/")

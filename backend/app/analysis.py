@@ -1,11 +1,11 @@
-"""A small, local Gemma analysis endpoint grounded in each case's files."""
+"""Gemma analysis endpoint grounded in each case's files."""
 
 import requests
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from uuid import UUID
 
-from .config import GEMMA_MODEL, OLLAMA_URL
+from .config import GEMMA_API_KEY, GEMMA_MODEL
 from .routers.cases import get_owned_case
 from .supabase import LawyerSession, require_lawyer, supabase_request
 
@@ -86,18 +86,37 @@ def analyze_case(
     history.reverse()
     _store_message(str(parsed_id), session.user["id"], "user", form.question.strip(), session.access_token)
 
+    if not GEMMA_API_KEY:
+        raise HTTPException(status_code=503, detail="Gemma API key is not configured on the server.")
+
+    contents = []
+    for message in history:
+        role = "model" if message["role"] == "assistant" else "user"
+        contents.append({"role": role, "parts": [{"text": message["content"]}]})
+    contents.append({"role": "user", "parts": [{"text": f"INSTRUCTIONS FOR THIS REVIEW:\n{SYSTEM_PROMPT}\n\n{user_prompt}"}]})
+
     try:
         response = requests.post(
-            f"{OLLAMA_URL}/api/chat",
-            json={"model": GEMMA_MODEL, "stream": False, "options": {"num_ctx": 12_000},
-                  "messages": ([{"role": "system", "content": SYSTEM_PROMPT}]
-                               + history + [{"role": "user", "content": user_prompt}])},
+            f"https://generativelanguage.googleapis.com/v1beta/models/{GEMMA_MODEL}:generateContent",
+            headers={"x-goog-api-key": GEMMA_API_KEY, "Content-Type": "application/json"},
+            json={"contents": contents,
+                  "generationConfig": {"temperature": 0.1, "maxOutputTokens": 4096}},
             timeout=180,
         )
+        if response.status_code == 429:
+            raise HTTPException(status_code=503, detail="Gemma API quota reached. Try again later.")
         response.raise_for_status()
-        answer = response.json()["message"]["content"].strip()
-    except (requests.RequestException, KeyError, ValueError) as error:
-        raise HTTPException(status_code=503, detail=f"Gemma is unavailable. Start Ollama and load {GEMMA_MODEL}.") from error
+        parts = response.json()["candidates"][0]["content"]["parts"]
+        answer = "\n".join(part["text"] for part in parts if part.get("text") and not part.get("thought", False)).strip()
+        if not answer:
+            raise ValueError("Gemma returned no text")
+    except HTTPException:
+        raise
+    except (requests.RequestException, KeyError, IndexError, ValueError) as error:
+        raise HTTPException(
+            status_code=503,
+            detail="Gemma API is unavailable or rejected this request. Check the server API key, model access, and quota.",
+        ) from error
 
     _store_message(str(parsed_id), session.user["id"], "assistant", answer, session.access_token)
     return {"answer": answer}
